@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: r3f-virtual-assistant-backend
+    env: node
+    plan: free
+    buildCommand: |
+      pip install -r requirements.txt
+      npm install
+    startCommand: npm start
+    envVars:
+      - key: PYTHON_CMD
+        value: python
+      - key: TTS_VOICE
+        value: en-IN-PrabhatNeural
+      - key: RAG_URL
+        value: https://virtualrag.onrender.com/ask

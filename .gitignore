@@ -1,0 +1,13 @@
+# Large binaries / tools
+bin/
+ffmpeg/
+*.exe
+
+# Runtime / generated
+audios/
+node_modules/
+.env
+.DS_Store
+
+# OS junk
+Thumbs.db
