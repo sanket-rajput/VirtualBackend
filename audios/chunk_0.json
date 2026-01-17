@@ -1,0 +1,14 @@
+{
+  "metadata": {
+    "soundFile": "C:\\Users\\bhavi\\Downloads\\rag\\Assistant_backend\\audios\\chunk_0.wav",
+    "duration": 0.84
+  },
+  "mouthCues": [
+    { "start": 0.00, "end": 0.09, "value": "X" },
+    { "start": 0.09, "end": 0.16, "value": "G" },
+    { "start": 0.16, "end": 0.30, "value": "C" },
+    { "start": 0.30, "end": 0.58, "value": "F" },
+    { "start": 0.58, "end": 0.65, "value": "B" },
+    { "start": 0.65, "end": 0.84, "value": "X" }
+  ]
+}
