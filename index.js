@@ -43,6 +43,22 @@ const fixIncPronunciation = (text) =>
     .replace(/\bINC\b/g, "I N C")
     .replace(/\binc\b/g, "I N C");
 
+// ---------- SSML Pause Engine ----------
+const textToSSML = (text) => {
+  const cleaned = (text || "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return `
+<speak>
+${cleaned
+  .replace(/\./g, '. <break time="450ms"/>')
+  .replace(/,/g, ', <break time="200ms"/>')
+  .replace(/\?/g, '? <break time="550ms"/>')
+  .replace(/!/g, '! <break time="550ms"/>')}
+</speak>`;
+};
+
 const isGreeting = (msg) => {
   const m = (msg || "").trim().toLowerCase();
   return ["hi", "hey", "hello", "hii", "yo", "sup", "good morning", "good evening", "good afternoon"].includes(m);
@@ -95,6 +111,10 @@ const generateAudioAndLipsync = async (text, index = 0) => {
     }
 
     // edge-tts CLI (python -m edge_tts ...)
+    const ssmlText = textToSSML(processedText);
+    const ssmlFile = `audios/temp_${index}.xml`;
+    await fs.writeFile(ssmlFile, ssmlText);
+
     await execFileAsync(
       PYTHON_CMD,
       [
@@ -102,13 +122,15 @@ const generateAudioAndLipsync = async (text, index = 0) => {
         "edge_tts",
         "--voice",
         TTS_VOICE,
-        "--text",
-        processedText,
+        "--file",
+        ssmlFile,
         "--write-media",
         mp3Path,
       ],
       TTS_TIMEOUT_MS
     );
+
+    await fs.unlink(ssmlFile).catch(() => {});
 
     const base64Audio = await fileToBase64(mp3Path);
 
@@ -192,12 +214,13 @@ app.post("/chat", async (req, res) => {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), RAG_TIMEOUT_MS);
 
-      const ragRes = await fetch(RAG_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: userMessage }),
-        signal: controller.signal,
-      });
+      const ragRes = await fetch(
+        `${RAG_URL}?q=${encodeURIComponent(userMessage)}`,
+        {
+          method: "GET",
+          signal: controller.signal,
+        }
+      );
 
       clearTimeout(timeout);
 
